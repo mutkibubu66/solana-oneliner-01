@@ -1,76 +1,38 @@
-"""The Solana One-Liner Open — make.fun entry (program/v1, pure stdlib Python).
+"""One-liner entry for The Solana One-Liner Open.
 
-Writes a single line pitching the Solana network to /output/entry.txt
-(or $MAKEFUN_OUTPUT_DIR/entry.txt when set). Deterministic: the
-same line every run. The gate allows 1-200 UTF-8 characters, one
-line, not only whitespace; this line is 121 characters.
+The whole point of this entry is a single sentence that makes Solana's
+speed and cost feel concrete: money moving around the planet in roughly
+a second, for less than a cent. Running this script writes that one
+sentence to /output/entry.txt, which is what the bounty judges read.
 """
 
 import os
 
-MIN_CHARS = 1
-MAX_CHARS = 200
-
-LINE = (
-    "Send money across the world on Solana and it lands in about "
-    "a second, for less than a penny \u2014 quicker than typing 'sent'."
+# The entry itself: one sentence, kept as a single line on purpose.
+ONE_LINER = (
+    "Send money across the world on Solana and it lands in about a second, "
+    "for less than a penny \u2014 quicker than typing 'sent'."
 )
 
 
-def get_line():
-    """Return the pitch line."""
-    return LINE
-
-
-def validate_line(line):
-    """Check the line against the competition gate."""
-    if not isinstance(line, str):
-        raise ValueError("line must be a string")
-    if not line.strip():
-        raise ValueError("line must not be only whitespace")
+def check_line(line):
+    """Make sure the entry is a usable one-liner before writing it out."""
+    if not line or not line.strip():
+        raise ValueError("one-liner must not be blank")
     if "\n" in line or "\r" in line:
-        raise ValueError("line must be a single line")
-    if not MIN_CHARS <= len(line) <= MAX_CHARS:
-        raise ValueError(
-            "line must be %d-%d characters, got %d"
-            % (MIN_CHARS, MAX_CHARS, len(line))
-        )
+        raise ValueError("one-liner must be a single line")
+    if not 1 <= len(line) <= 200:
+        raise ValueError("one-liner must be between 1 and 200 characters")
     return line
 
 
-def output_path():
-    """Resolve the entry file path from the environment or the default."""
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-    return os.path.join(out_dir, "entry.txt")
-
-
-def write_entry():
-    """Validate the line and write it (no trailing newline) to the output file."""
-    line = validate_line(get_line())
-    path = output_path()
-    parent = os.path.dirname(path)
-    if parent:
-        os.makedirs(parent, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as handle:
-        handle.write(line)
-    return path
-
-
-def read_back(path):
-    """Re-read the written file and confirm it holds exactly the line."""
-    with open(path, encoding="utf-8") as handle:
-        content = handle.read()
-    if content != get_line():
-        raise ValueError("written file does not match the pitch line")
-    return content
-
-
 def main():
-    path = write_entry()
-    read_back(path)
-    print("Wrote %d characters to %s" % (len(get_line()), path))
-    return 0
+    line = check_line(ONE_LINER)
+    os.makedirs("/output", exist_ok=True)
+    with open("/output/entry.txt", "w", encoding="utf-8") as handle:
+        handle.write(line + "\n")
+    print("Wrote one-liner (%d characters) to /output/entry.txt" % len(line))
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()
