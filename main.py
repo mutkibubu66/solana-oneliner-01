@@ -21,6 +21,8 @@ def check_line(line):
         raise ValueError("one-liner must not be blank")
     if "\n" in line or "\r" in line:
         raise ValueError("one-liner must be a single line")
+    # Gate: the bounty reads one sentence, so keep it between 1 and 200
+    # characters — short enough to be a one-liner, long enough to say something.
     if not 1 <= len(line) <= 200:
         raise ValueError("one-liner must be between 1 and 200 characters")
     return line
